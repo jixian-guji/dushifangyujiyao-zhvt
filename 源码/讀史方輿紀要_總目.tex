@@ -1,0 +1,91 @@
+\documentclass{zhvt-classic}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\definecolor{gongqianghong}{HTML}{9A2E2E}
+\ExplSyntaxOn
+\color_set:nnn { gongqianghong } { HTML } { 9A2E2E }
+\ExplSyntaxOff
+\zhvtset{
+  grid color       = gongqianghong,
+  main font        = GenRyuMin2TW-SB,
+  main font path   = C:/Users/Administrator/texmf/fonts/opentype/public/GenRyuMin2TW/,
+  jiazhu font      = GenRyuMin2TW-M,
+  jiazhu font path = C:/Users/Administrator/texmf/fonts/opentype/public/GenRyuMin2TW/,
+  shukou page number chars = 5,
+  shukou title chars = 4,
+}
+
+\newCJKfontfamily{\qijifont}[Path=C:/Users/Administrator/Desktop/LaTex/fonts/, Extension=.ttf, RawFeature={vertical:+vert:+vhal}]{qiji-combo}
+
+\title{讀史方輿紀要}[讀史方輿紀要　總目][1.6]
+\author{清·顧祖禹　撰}
+\maker{闲叟漫记·重製}
+
+\ExplSyntaxOn
+\AtBeginDocument{
+  \dim_set:Nn \l__zhvt_shukou_chapter_title_start_dim
+    { \l__zhvt_shukou_title_height_dim + \l__zhvt_font_size_dim * 2 }
+  \dim_set:Nn \l__zhvt_shukou_page_number_start_dim
+    { \l__zhvt_shukou_chapter_title_start_dim + \l__zhvt_shukou_chapter_title_height_dim }
+}
+\NewDocumentCommand { \smartclear } { } {
+  \int_compare:nNnTF { \value{thisframe} } = { 2 }
+    { \newpage\newpage }
+    { \clearpage }
+}
+% 卷题命令：#1=书口短题，#2=卷端完整题，#3=目录短题（不折列）
+\NewDocumentCommand { \juan } { mmm } {
+  \smartclear
+  \tl_set:Nn \l__zhvt_chapter_title_tl { #1 }
+  \tl_set:Nn \l_tmpa_tl { #2 }
+  \tl_set:Nx \l_tmpb_tl { \zhnum { page } }
+  \tl_put_left:Nn \l_tmpb_tl { \hspace { 1em } }
+  \tl_put_left:Nn \l_tmpb_tl { #3 }
+  \tl_put_left:Nn \l_tmpb_tl { \par \hspace { 2em } \fontsize{27.2pt}{14.4mm}\selectfont }
+  \addtocontents { toc } { \l_tmpb_tl }
+  \skip_horizontal:n { \l__zhvt_font_size_dim * 4 }
+  \l_tmpa_tl
+  \par
+  \thispagestyle { empty }
+}
+\ExplSyntaxOff
+
+\begin{document}
+\xeCJKDeclareCharClass{CJK}{"25A1,"25CB,"25C7,"25CE}
+
+\ExplSyntaxOn
+\cs_set_protected:Npn \__zhvt_set_shukou_content: {
+  \setstaticcontents * { title } {
+    \vbox_to_ht:nn { \l__zhvt_baseline_skip_dim } {
+      \vskip 14.2pt
+      \hbox_to_wd:nn { \l__zhvt_shukou_title_height_dim } {
+        \hfil
+        \rotatebox [ origin = c ] { 90 } {
+          \includegraphics [ width = 7mm , height = 33.8mm ] { yshs.png }
+        }
+        \hfil
+      }
+    }
+  }
+  \setdynamiccontents * { chapter }
+  { \color{gongqianghong} \vbox { \vskip 8.2pt \hbox to \l__zhvt_shukou_chapter_title_height_dim
+      { \hfil \fontsize{18pt}{18pt}\selectfont \l__zhvt_title_str \quad \l__zhvt_chapter_title_tl \hfil } } }
+  \setdynamiccontents * { page~number }
+  { \color{gongqianghong} \vbox { \vskip 9.2pt \hbox to \l__zhvt_shukou_page_number_height_dim
+      { \hfil \fontsize{16pt}{16pt}\selectfont \zhnum { page } \hfil } } }
+}
+\__zhvt_set_shukou_content:
+\ExplSyntaxOff
+
+\maketitle
+
+\RenewDocumentCommand \tableofcontents { } {
+  \clearpage
+  目錄
+  \input{mulu.toc}
+  \clearpage
+}
+
+\tableofcontents
+
+\end{document}
